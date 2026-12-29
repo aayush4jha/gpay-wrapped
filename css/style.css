@@ -209,6 +209,35 @@ button{font-family:inherit; cursor:pointer}
   width:60%; height:4px; background:var(--grad);
   border-top-left-radius:24px;
 }
+.howto-card.recommended{
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--blue), var(--shadow-lg);
+}
+.howto-card.recommended::before{width:100%}
+.recommend-chip{
+  position:absolute; top:14px; right:14px;
+  background:var(--blue); color:#fff;
+  font-size:11px; font-weight:500; letter-spacing:.04em; text-transform:uppercase;
+  padding:4px 10px; border-radius:999px;
+}
+.sub-lead{color:var(--ink-3); margin:4px 0 12px; font-size:14px}
+.howto-list.tight{margin:6px 0 6px; padding-left:18px}
+.howto-list.tight li{line-height:1.5; margin-bottom:4px}
+.howto-list.two-col{
+  columns:2; column-gap:28px;
+  padding-left:20px; margin-top:8px;
+}
+@media (max-width:700px){ .howto-list.two-col{columns:1} }
+.code.tiny{font-size:11.5px; padding:10px 12px; margin:6px 0 0}
+.schema-block{
+  margin-top:22px; padding:22px;
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:20px; box-shadow:var(--shadow);
+}
+.schema-block h3{
+  margin:0 0 4px; font-size:17px; font-weight:700;
+  font-family:"Google Sans Display","Google Sans",sans-serif;
+}
 .howto-num{
   display:inline-flex; align-items:center; justify-content:center;
   width:34px; height:34px; border-radius:50%;

@@ -33,25 +33,36 @@ dropping your own CSV works from a plain `file://` open too.
 
 ## How to export your Google Pay data
 
-Three options, pick whichever is easier:
+The in-app menu moves around between builds. Pick whichever works for you —
+Takeout is the one that always does.
 
-### A. From the Google Pay app
+### A. Google Takeout (most reliable)
 
-1. Open **Google Pay** on your phone.
-2. Tap your **profile picture** (top-right).
-3. **Settings → Bank account & UPI settings → Get bank statement**, or **Transactions → Download statement**.
-4. Pick a date range (e.g. Jan 1 → today). Choose **Excel/CSV** format.
-5. It arrives in your Gmail. Save and drop into the app.
-
-### B. From Google Takeout
-
-1. Visit [takeout.google.com](https://takeout.google.com).
-2. **Deselect all**, then pick **Google Pay**.
+1. Visit [takeout.google.com](https://takeout.google.com/settings/takeout/custom/google_pay) (sign in with the Google account linked to GPay).
+2. **Deselect all**, then tick **Google Pay**.
 3. **Next step → Create export** (format: `.zip`).
 4. Email arrives in a few minutes. Download and unzip.
-5. The CSV sits at `Google Pay / My Activity / My Activity.csv`.
+5. The CSV lives at `Google Pay / My Activity / My Activity.csv`.
 
-### C. CSV we accept
+### B. From the Google Pay app
+
+The option moves around. Try these in order:
+
+- Profile picture → **Payment methods** → tap your bank → **Get bank statement**.
+- Profile picture → **Transactions** / **Activity** → **Download statement**.
+- Tap the **search icon** on the home screen and type `statement`.
+- Open **Help → Chat with us** and ask for a statement for your date range.
+
+Pick **Excel/CSV** (not PDF). It arrives in Gmail. If you only get PDF, open it in
+Google Sheets (*File → Import*), then *File → Download → CSV*.
+
+### C. From Gmail (fallback)
+
+GPay emails you a receipt for every payment. Search Gmail for
+`from:googlepay-noreply@google.com after:2026/01/01`, paste the matches into a
+Google Sheet, download as CSV.
+
+### CSV we accept
 
 ```
 date,type,party,amount,note

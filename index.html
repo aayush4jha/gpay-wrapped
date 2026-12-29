@@ -87,56 +87,78 @@
   <div class="howto-inner">
     <div class="step-pill">Step 2 (if you haven't)</div>
     <h2>How to export your Google Pay transactions</h2>
-    <p class="howto-lead">Pick whichever is easiest. Both give you a file you can drop above.</p>
+    <p class="howto-lead">The in-app menu keeps changing — if one path doesn't match your app, try the next. Takeout is the one that always works.</p>
 
     <div class="howto-grid">
 
-      <article class="howto-card">
+      <article class="howto-card recommended">
         <div class="howto-num">A</div>
-        <h3>From the Google Pay app</h3>
+        <div class="recommend-chip">Most reliable</div>
+        <h3>Google Takeout</h3>
         <ol>
-          <li>Open <strong>Google Pay</strong> on your phone.</li>
-          <li>Tap your <strong>profile picture</strong> (top-right).</li>
-          <li>Go to <strong>Settings → Bank account &amp; UPI settings → Get bank statement</strong>, or tap <strong>Transactions</strong> and scroll to <strong>Download statement</strong>.</li>
-          <li>Pick <strong>Jan 1, 2026 → today</strong>. Choose <strong>Excel/CSV</strong>.</li>
-          <li>It's emailed to your Gmail. Save the file and drop it above.</li>
+          <li>Open <a href="https://takeout.google.com/settings/takeout/custom/google_pay" target="_blank" rel="noopener">takeout.google.com</a> and sign in with the Google account linked to your GPay.</li>
+          <li>Click <strong>Deselect all</strong>, then scroll and tick <strong>Google Pay</strong>.</li>
+          <li>Hit <strong>Next step → Create export</strong> (keep format as <em>.zip</em>).</li>
+          <li>An email arrives in a few minutes with a download link. Grab the zip and unzip it.</li>
+          <li>Inside, open <em>Google Pay / My Activity /</em> and drop <code>My Activity.csv</code> above.</li>
         </ol>
         <div class="howto-tip">
-          Tip: if only PDF is offered, open the PDF, copy the table into a Google Sheet,
-          and <em>File → Download → CSV</em>.
+          This is the richest data — every tap with merchant, date and amount. Doesn't depend on which build of the app you have.
         </div>
       </article>
 
       <article class="howto-card">
         <div class="howto-num">B</div>
-        <h3>From Google Takeout</h3>
+        <h3>From the Google Pay app</h3>
+        <p class="sub-lead">The option moves around. One of these usually works:</p>
         <ol>
-          <li>Go to <a href="https://takeout.google.com" target="_blank" rel="noopener">takeout.google.com</a>.</li>
-          <li>Click <strong>Deselect all</strong>, then pick <strong>Google Pay</strong>.</li>
-          <li>Hit <strong>Next step → Create export</strong>. Format: <em>.zip</em>.</li>
-          <li>When the email arrives (a few minutes), download &amp; unzip.</li>
-          <li>Find <code>My Activity.csv</code> inside <em>Google Pay / My Activity</em> and drop it above.</li>
+          <li>Open <strong>Google Pay</strong>, tap your <strong>profile picture</strong> (top-right).</li>
+          <li>Try, in order:
+            <ul class="howto-list tight">
+              <li><strong>Payment methods</strong> → tap your bank → <strong>Get bank statement</strong>.</li>
+              <li>Scroll the profile page for <strong>Transactions</strong> or <strong>Activity</strong> → <strong>Get statement</strong> / <strong>Download statement</strong>.</li>
+              <li>From the home screen, tap the <strong>search icon</strong> and type <em>statement</em>.</li>
+              <li>Open <strong>Help</strong> → <strong>Chat with us</strong> → ask for a statement for Jan 1, 2026 → today.</li>
+            </ul>
+          </li>
+          <li>Pick the date range and <strong>Excel/CSV</strong> (not PDF). It emails to your Gmail.</li>
         </ol>
         <div class="howto-tip">
-          Takeout gives you the richest data — merchant names, dates and amounts for every tap.
+          Stuck with PDF only? Open it in Google Sheets (<em>File → Import</em>), then <em>File → Download → CSV</em>.
         </div>
       </article>
 
       <article class="howto-card">
         <div class="howto-num">C</div>
-        <h3>CSV format we accept</h3>
+        <h3>From Gmail (fallback)</h3>
+        <p class="sub-lead">GPay emails you a receipt for every payment. You can build a CSV from those.</p>
+        <ol>
+          <li>Open <a href="https://mail.google.com/mail/u/0/#search/from%3Agooglepay-noreply%40google.com" target="_blank" rel="noopener">Gmail</a> and run this search:
+<pre class="code tiny">from:googlepay-noreply@google.com after:2026/01/01</pre>
+          </li>
+          <li>Each email has the party, amount and date. Paste the list into a Google Sheet.</li>
+          <li><em>File → Download → CSV</em>, then drop it above using the simple format shown below.</li>
+        </ol>
+        <div class="howto-tip">
+          Works even if the app hides the statement button. Slower, but it's your real data.
+        </div>
+      </article>
+
+    </div>
+
+    <div class="schema-block">
+      <h3>CSV we accept</h3>
+      <p class="sub-lead">Takeout and bank-statement exports work out of the box — we auto-detect their columns. If you're building the CSV yourself, this is the shape:</p>
 <pre class="code">date,type,party,amount,note
 2026-02-14,sent,Rohan Mehta,250,Dinner
 2026-03-04,received,Mom,5000,Birthday
 2026-06-22,sent,Zepto,189,Groceries</pre>
-        <ul class="howto-list">
-          <li><code>date</code> — any common format (YYYY-MM-DD, DD/MM/YYYY).</li>
-          <li><code>type</code> — <code>sent</code> or <code>received</code> (also accepts <code>debit</code>/<code>credit</code>).</li>
-          <li><code>party</code> — the other person or merchant.</li>
-          <li><code>amount</code> — in rupees, no commas.</li>
-        </ul>
-      </article>
-
+      <ul class="howto-list two-col">
+        <li><code>date</code> — any common format (YYYY-MM-DD, DD/MM/YYYY, with or without time).</li>
+        <li><code>type</code> — <code>sent</code> or <code>received</code> (also accepts <code>debit</code>/<code>credit</code>).</li>
+        <li><code>party</code> — the other person or merchant.</li>
+        <li><code>amount</code> — in rupees, no commas or ₹ symbol.</li>
+      </ul>
     </div>
   </div>
 </section>
