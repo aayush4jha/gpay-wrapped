@@ -1,0 +1,131 @@
+date,type,party,amount,note
+2026-01-02 09:14,sent,Zepto,189,Groceries
+2026-01-05 21:45,sent,Rohan Mehta,350,Dinner split
+2026-01-08 08:22,sent,Chai Point,45,Masala chai
+2026-01-11 19:30,sent,Swiggy,420,Biryani
+2026-01-14 11:05,received,Mom,5000,Pocket money
+2026-01-18 22:10,sent,Blinkit,312,Midnight snacks
+2026-01-20 13:40,sent,Priya Shah,500,Movie
+2026-01-23 20:15,sent,Zomato,650,Weekend dinner
+2026-01-27 08:00,sent,Metro Card,200,Recharge
+2026-01-30 23:12,sent,Hotstar,299,Subscription
+2026-02-02 10:30,sent,Amazon,1299,Earphones
+2026-02-04 12:00,received,Rohan Mehta,250,Split return
+2026-02-07 19:22,sent,Rohan Mehta,780,Dinner
+2026-02-10 14:15,sent,Zepto,245,Snacks
+2026-02-12 17:40,sent,Flipkart,2499,Headphones
+2026-02-14 20:50,sent,Priya Shah,1800,Valentine dinner
+2026-02-18 09:10,sent,Starbucks,420,Latte meeting
+2026-02-20 11:45,received,Dad,10000,Monthly
+2026-02-22 22:30,sent,Swiggy,520,Late dinner
+2026-02-24 08:00,sent,Metro Card,200,Recharge
+2026-02-27 21:00,sent,Rohan Mehta,220,Drinks
+2026-03-01 15:20,sent,Uber,180,Ride home
+2026-03-03 10:00,sent,Zepto,385,Groceries
+2026-03-05 20:00,sent,Swiggy,610,Dinner
+2026-03-08 09:30,sent,Chai Point,45,Morning chai
+2026-03-11 21:15,sent,Rohan Mehta,1200,Birthday gift split
+2026-03-14 19:40,sent,Priya Shah,350,Icecream
+2026-03-17 11:20,received,Freelance Client,15000,Project payment
+2026-03-20 08:45,sent,Metro Card,200,Recharge
+2026-03-22 22:00,sent,Blinkit,489,Weekend essentials
+2026-03-25 17:30,sent,Zomato,540,Thali
+2026-03-28 23:10,sent,Hotstar,299,Subscription
+2026-04-01 12:00,sent,Amazon,899,Book
+2026-04-03 19:20,sent,Rohan Mehta,780,Dinner
+2026-04-06 21:45,sent,Priya Shah,620,Cafe
+2026-04-09 10:15,sent,Zepto,275,Snacks
+2026-04-12 15:40,sent,Uber,220,Airport
+2026-04-14 09:00,received,Mom,6000,Festival money
+2026-04-17 20:30,sent,Swiggy,480,Dinner
+2026-04-20 22:50,sent,Blinkit,350,Groceries
+2026-04-24 11:10,sent,Starbucks,380,Catch up
+2026-04-27 08:30,sent,Metro Card,200,Recharge
+2026-04-30 23:20,sent,Hotstar,299,Subscription
+2026-05-02 20:10,sent,Rohan Mehta,1500,Trip advance
+2026-05-04 09:45,sent,Zepto,420,Groceries
+2026-05-07 21:30,sent,Zomato,720,Weekend dinner
+2026-05-10 19:00,sent,Priya Shah,890,Birthday dinner
+2026-05-13 11:50,received,Dad,10000,Monthly
+2026-05-16 15:20,sent,Uber,310,Ride to station
+2026-05-18 13:00,sent,IRCTC,2340,Train tickets
+2026-05-21 22:10,sent,Blinkit,560,Essentials
+2026-05-24 20:45,sent,Rohan Mehta,980,Dinner
+2026-05-27 08:00,sent,Metro Card,200,Recharge
+2026-05-30 23:30,sent,Netflix,649,Family plan
+2026-06-02 18:20,sent,Rohan Mehta,3200,Goa trip
+2026-06-04 22:00,sent,Swiggy,650,Dinner
+2026-06-07 19:40,sent,Priya Shah,1100,Shopping split
+2026-06-10 08:15,sent,Chai Point,60,Chai sutta
+2026-06-12 11:00,received,Freelance Client,22000,Project payment
+2026-06-15 21:20,sent,Rohan Mehta,1450,Weekend plan
+2026-06-18 20:10,sent,Zomato,680,Pizza night
+2026-06-22 15:50,sent,Amazon,4999,New shoes
+2026-06-25 09:30,sent,Metro Card,200,Recharge
+2026-06-28 22:45,sent,Blinkit,290,Late night
+2026-07-01 20:00,sent,Rohan Mehta,780,Dinner
+2026-07-03 10:30,sent,Zepto,340,Groceries
+2026-07-06 21:50,sent,Priya Shah,520,Cafe
+2026-07-09 08:45,sent,Starbucks,380,Latte
+2026-07-12 11:20,received,Mom,5000,Birthday
+2026-07-14 22:30,sent,Swiggy,710,Birthday dinner
+2026-07-17 20:00,sent,Rohan Mehta,1200,Weekend
+2026-07-20 15:10,sent,Uber,260,Ride
+2026-07-23 22:00,sent,Blinkit,410,Groceries
+2026-07-26 09:00,sent,Metro Card,200,Recharge
+2026-07-29 23:40,sent,Hotstar,299,Subscription
+2026-08-01 19:30,sent,Zomato,520,Dinner
+2026-08-03 20:50,sent,Rohan Mehta,680,Drinks
+2026-08-06 10:00,sent,Zepto,290,Snacks
+2026-08-09 21:30,sent,Priya Shah,470,Movie
+2026-08-12 11:40,received,Dad,10000,Monthly
+2026-08-15 15:20,sent,Amazon,1899,Backpack
+2026-08-18 22:00,sent,Swiggy,660,Weekend dinner
+2026-08-21 19:00,sent,Rohan Mehta,540,Dinner
+2026-08-24 08:15,sent,Chai Point,55,Chai
+2026-08-27 20:40,sent,Blinkit,380,Groceries
+2026-08-30 23:10,sent,Netflix,649,Family plan
+2026-09-02 18:50,sent,Rohan Mehta,990,Dinner
+2026-09-05 10:30,sent,Zepto,410,Groceries
+2026-09-08 21:00,sent,Priya Shah,780,Cafe hop
+2026-09-11 20:30,sent,Zomato,560,Dinner
+2026-09-14 11:00,received,Freelance Client,18000,Project
+2026-09-17 15:40,sent,Uber,310,Airport
+2026-09-19 22:20,sent,Amazon,2499,Monitor stand
+2026-09-22 20:00,sent,Rohan Mehta,1100,Birthday pool
+2026-09-25 08:30,sent,Metro Card,200,Recharge
+2026-09-28 23:00,sent,Blinkit,320,Snacks
+2026-10-01 19:40,sent,Swiggy,640,Dinner
+2026-10-04 20:20,sent,Rohan Mehta,1800,Diwali gift split
+2026-10-07 10:00,sent,Zepto,560,Diwali shopping
+2026-10-10 21:15,sent,Priya Shah,1200,Diwali party
+2026-10-13 11:30,received,Mom,8000,Diwali bonus
+2026-10-16 20:45,sent,Amazon,3499,Diwali lights
+2026-10-19 22:00,sent,Rohan Mehta,2400,Weekend trip
+2026-10-22 19:20,sent,Zomato,850,Family dinner
+2026-10-25 15:50,sent,Uber,240,Market
+2026-10-28 20:30,sent,Blinkit,620,Groceries
+2026-10-31 23:30,sent,Hotstar,299,Subscription
+2026-11-02 20:10,sent,Rohan Mehta,1700,Birthday plan
+2026-11-04 10:30,sent,Zepto,380,Groceries
+2026-11-07 21:00,sent,Priya Shah,890,Cafe
+2026-11-10 20:45,sent,Zomato,610,Dinner
+2026-11-13 11:50,received,Dad,10000,Monthly
+2026-11-15 19:00,sent,Rohan Mehta,980,Dinner
+2026-11-18 15:20,sent,Uber,290,Ride
+2026-11-21 08:00,sent,Metro Card,200,Recharge
+2026-11-24 22:40,sent,Swiggy,520,Dinner
+2026-11-27 20:00,sent,Amazon,2199,Jacket
+2026-11-30 23:00,sent,Netflix,649,Family plan
+2026-12-02 19:45,sent,Rohan Mehta,1100,Dinner
+2026-12-05 10:15,sent,Zepto,420,Groceries
+2026-12-08 21:30,sent,Priya Shah,1400,Birthday dinner
+2026-12-10 11:00,received,Freelance Client,25000,Project payment
+2026-12-12 20:20,sent,Zomato,780,Dinner
+2026-12-15 15:40,sent,Uber,310,Shopping run
+2026-12-18 22:00,sent,Amazon,5499,Winter jacket
+2026-12-20 19:10,sent,Rohan Mehta,1900,Year-end dinner
+2026-12-23 20:50,sent,Blinkit,510,Groceries
+2026-12-25 11:30,received,Mom,5000,Christmas
+2026-12-27 21:00,sent,Swiggy,690,Christmas dinner
+2026-12-28 23:20,sent,Hotstar,299,Subscription
