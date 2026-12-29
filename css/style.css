@@ -157,6 +157,28 @@ button{font-family:inherit; cursor:pointer}
 }
 .parse-status.err{background:#fce8e6; color:#b3261e}
 .parse-status.ok{background:#e6f4ea; color:#137333}
+.parse-status details{margin-top:10px}
+.parse-status summary{cursor:pointer; font-weight:500; color:inherit; opacity:.9}
+.parse-status code{background:rgba(0,0,0,.06); color:inherit; padding:1px 6px; border-radius:6px; word-break:break-all}
+.file-list{
+  margin-top:8px; padding:10px 12px; background:#fff; border:1px solid rgba(0,0,0,.08);
+  border-radius:8px; font-size:12.5px; color:var(--ink-2);
+  max-height:220px; overflow:auto;
+}
+.diag{margin-top:8px; display:flex; flex-direction:column; gap:10px}
+.diag-row{background:#fff; border:1px solid rgba(0,0,0,.08); border-radius:10px; padding:10px 12px}
+.diag-head{font-size:13px; color:var(--ink-2); margin-bottom:6px; word-break:break-all}
+.diag-err{color:#b3261e; font-weight:500}
+.diag-prev{
+  margin:0; padding:8px 10px; background:#0f172a; color:#dbe4ff;
+  border-radius:6px; font-size:12px; line-height:1.45; overflow:auto;
+  max-height:140px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:pre;
+}
+.parse-status .hint{margin-top:10px; font-size:13px; opacity:.85}
+.used-files{display:inline-block; margin-top:4px; opacity:.9}
+.used-files code + code{margin-left:2px}
 
 /* ---------- Stats preview ---------- */
 .stats-preview{

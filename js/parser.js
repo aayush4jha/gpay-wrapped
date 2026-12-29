@@ -55,13 +55,21 @@
   }
   function resolveHeaders(headerRow) {
     const found = {};
+    // Remember all to/from style columns so the extractor can pick the non-empty one per row.
+    const partyCols = [];
     headerRow.forEach((h, idx) => {
       const n = normHeader(h);
+      if (['to', 'from', 'recipient', 'sender', 'payee', 'payer',
+           'paid to', 'received from', 'payee name', 'payer name',
+           'recipient name', 'sender name', 'counterparty', 'contact', 'contact name'].includes(n)) {
+        partyCols.push(idx);
+      }
       for (const key of Object.keys(FIELD_MAP)) {
         if (found[key] !== undefined) continue;
         if (FIELD_MAP[key].includes(n)) { found[key] = idx; break; }
       }
     });
+    if (partyCols.length > 1) found._partyCols = partyCols;
     return found;
   }
 
@@ -185,6 +193,8 @@
 
   /* ---------- Parse CSV / JSON / HTML → transactions ---------- */
   GPW.parse = function (text) {
+    // Strip BOM if the caller didn't
+    if (text && text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
     const trimmed = (text || '').trimStart();
 
     // Sniff for HTML — Takeout's My Activity.html
@@ -202,24 +212,33 @@
       }
     }
 
-    const csvText = text;
-    const rows = splitCSV(csvText);
+    const rows = splitCSV(text);
     if (!rows.length) return { txns: [], error: 'The file is empty.' };
 
-    const header = rows[0];
-    const map = resolveHeaders(header);
-    const body = rows.slice(1);
-
-    const need = ['date', 'amount'];
-    for (const k of need) {
-      if (map[k] === undefined) {
-        return {
-          txns: [],
-          error: `Couldn't find a "${k}" column. Headers we saw: ${header.join(', ')}`
-        };
+    // Takeout sometimes puts a title or blank rows before the real header.
+    // Scan the first few rows and pick the one that looks most like a header
+    // (has both a date-ish column and an amount-ish column).
+    let headerIdx = -1, map = {};
+    for (let i = 0; i < Math.min(rows.length, 8); i++) {
+      const candidate = resolveHeaders(rows[i]);
+      if (candidate.date !== undefined && candidate.amount !== undefined) {
+        headerIdx = i; map = candidate; break;
       }
     }
+    // If we still didn't find one, try to infer from the first non-empty row.
+    if (headerIdx === -1) {
+      const inferred = inferHeaderFromSample(rows);
+      if (!inferred) {
+        const h = (rows[0] || []).slice(0, 10).join(', ');
+        return {
+          txns: [],
+          error: `Couldn't find date and amount columns. First row looked like: "${h}".`
+        };
+      }
+      map = inferred.map; headerIdx = inferred.headerIdx;
+    }
 
+    const body = rows.slice(headerIdx + 1);
     const txns = [];
     for (const r of body) {
       const dateStr = r[map.date];
@@ -227,17 +246,67 @@
       const d = parseDate(dateStr);
       const a = parseAmount(amountStr);
       if (!d || a <= 0) continue;
+      // Pick the non-empty party from whichever To/From column has a value.
+      let partyValue = '';
+      if (map._partyCols && map._partyCols.length) {
+        for (const c of map._partyCols) {
+          const v = (r[c] || '').toString().trim();
+          if (v) { partyValue = v; break; }
+        }
+      } else if (map.party !== undefined) {
+        partyValue = r[map.party] || '';
+      }
       txns.push({
         date: d,
         type: parseType(map.type !== undefined ? r[map.type] : '', amountStr),
-        party: cleanParty(map.party !== undefined ? r[map.party] : ''),
+        party: cleanParty(partyValue),
         amount: a,
         note: map.note !== undefined ? (r[map.note] || '') : ''
       });
     }
-    if (!txns.length) return { txns: [], error: 'No valid rows found. Check your date and amount columns.' };
+    if (!txns.length) {
+      return { txns: [], error: 'Found a header but no rows with a valid date and amount.' };
+    }
     return { txns, error: null };
   };
+
+  /* Infer which column is date / amount when headers are missing or odd. */
+  function inferHeaderFromSample(rows) {
+    // Look at up to 15 body rows under each candidate header row, pick the
+    // header row where most body rows yield a date in some column and an
+    // amount in some column (possibly different column than headers suggest).
+    for (let h = 0; h < Math.min(rows.length, 5); h++) {
+      const hdr = rows[h];
+      const body = rows.slice(h + 1, h + 16);
+      if (!body.length) continue;
+      const cols = hdr.length;
+      let dateCol = -1, amtCol = -1;
+      for (let c = 0; c < cols; c++) {
+        let dateHits = 0, amtHits = 0;
+        for (const r of body) {
+          if (parseDate(r[c])) dateHits++;
+          if (parseAmount(r[c]) > 0 && /\d/.test(r[c] || '')) amtHits++;
+        }
+        if (dateHits > body.length * 0.6 && dateCol === -1) dateCol = c;
+        if (amtHits > body.length * 0.6 && amtCol === -1 && c !== dateCol) amtCol = c;
+      }
+      if (dateCol !== -1 && amtCol !== -1) {
+        // Guess party and type columns too, by name if possible.
+        const named = resolveHeaders(hdr);
+        return {
+          headerIdx: h,
+          map: {
+            date: dateCol,
+            amount: amtCol,
+            party: named.party,
+            type: named.type,
+            note: named.note
+          }
+        };
+      }
+    }
+    return null;
+  }
 
   /* ---------- Stats ---------- */
   GPW.stats = function (txns) {

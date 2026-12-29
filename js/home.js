@@ -38,12 +38,11 @@
   function looksRelevant(path) {
     const p = path.toLowerCase();
     if (p.endsWith('/') || p.endsWith('\\')) return false;
-    if (!/\.(csv|json|html?|)$/i.test(p)) return false;
     if (!/\.(csv|json|html?)$/i.test(p)) return false;
-    // Only files under the Google Pay folder
-    if (!p.includes('google pay/') && !p.includes('google pay\\')) return false;
-    // Skip attachment/image/pdf style content
-    if (/(attachments?|images?|receipts?|documents?)\//i.test(p)) return false;
+    // Skip binary-ish folders the user may still have ticked
+    if (/\/(attachments?|images?|receipts?|documents?|photos?|screenshots?)\//i.test(p)) return false;
+    // Skip Takeout's own index / archive_browser
+    if (/archive_browser\.html$/i.test(p)) return false;
     return true;
   }
 
@@ -57,10 +56,11 @@
     try { bytes = new Uint8Array(await file.arrayBuffer()); }
     catch { setStatus('Could not read that zip.', 'err'); return; }
 
-    let entries;
+    // Unzip everything, then filter — so we can list what's inside on failure
+    let allEntries;
     try {
-      entries = fflate.unzipSync(bytes, {
-        filter: f => !f.name.endsWith('/') && looksRelevant(f.name)
+      allEntries = fflate.unzipSync(bytes, {
+        filter: f => !f.name.endsWith('/')
       });
     } catch (e) {
       console.error(e);
@@ -68,11 +68,16 @@
       return;
     }
 
-    const paths = Object.keys(entries);
+    const allPaths = Object.keys(allEntries);
+    const paths = allPaths.filter(looksRelevant);
+
     if (!paths.length) {
+      const sample = allPaths.slice(0, 20).map(p => `<code>${escapeHtml(p)}</code>`).join('<br>');
       setStatus(
-        'No Google Pay files found inside this zip.<br>' +
-        'Make sure you ticked <strong>Money sends and requests</strong> (or <strong>Google transactions</strong>) in Takeout before exporting.',
+        `No parseable files (.csv / .json / .html) found inside <strong>${escapeHtml(file.name)}</strong>.<br>` +
+        `Make sure you ticked <strong>Money sends and requests</strong> or <strong>Google transactions</strong> in Takeout before exporting.<br><br>` +
+        `<details><summary>What the zip does contain (${allPaths.length} file${allPaths.length === 1 ? '' : 's'})</summary>` +
+        `<div class="file-list">${sample}${allPaths.length > 20 ? `<br>… and ${allPaths.length - 20} more` : ''}</div></details>`,
         'err'
       );
       return;
@@ -82,30 +87,38 @@
     const rank = p => (/\.csv$/i.test(p) ? 0 : /\.json$/i.test(p) ? 1 : 2);
     paths.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 
-    const decoder = new TextDecoder('utf-8');
     const allTxns = [];
     const usedFiles = [];
-    const errors = [];
+    const diagnostics = [];
 
     for (const p of paths) {
+      let text = '';
       try {
-        const text = decoder.decode(entries[p]);
+        text = decodeText(entries(allEntries, p));
         const { txns, error } = GPW.parse(text);
         if (txns && txns.length) {
           allTxns.push(...txns);
           usedFiles.push(p.split('/').pop());
-        } else if (error) {
-          errors.push(`${p.split('/').pop()}: ${error}`);
+          diagnostics.push({ path: p, count: txns.length, preview: firstLines(text, 3) });
+        } else {
+          diagnostics.push({ path: p, count: 0, error: error || 'no transactions', preview: firstLines(text, 3) });
         }
       } catch (e) {
-        errors.push(`${p.split('/').pop()}: ${e.message}`);
+        diagnostics.push({ path: p, count: 0, error: e.message, preview: firstLines(text, 3) });
       }
     }
 
     if (!allTxns.length) {
+      const detail = diagnostics.map(d =>
+        `<div class="diag-row">` +
+          `<div class="diag-head"><code>${escapeHtml(d.path)}</code> — <span class="diag-err">${escapeHtml(d.error || 'no match')}</span></div>` +
+          `<pre class="diag-prev">${escapeHtml(d.preview)}</pre>` +
+        `</div>`
+      ).join('');
       setStatus(
-        `Unzipped ${paths.length} file(s) but couldn't read transactions from any of them.<br>` +
-        `Looked at: ${paths.map(p => p.split('/').pop()).join(', ')}`,
+        `Found ${paths.length} candidate file${paths.length === 1 ? '' : 's'} inside the zip, but couldn't read transactions from any.<br>` +
+        `<details open><summary>Show what was tried</summary><div class="diag">${detail}</div></details>` +
+        `<div class="hint">If you see your real column names above, send me them — the parser can be taught to recognise them.</div>`,
         'err'
       );
       return;
@@ -123,10 +136,42 @@
     const stats = GPW.stats(unique);
     GPW.save(unique);
     setStatus(
-      `Unzipped and parsed <strong>${unique.length.toLocaleString('en-IN')}</strong> transactions from <strong>${usedFiles.length}</strong> file(s) inside the zip.`,
+      `Unzipped and parsed <strong>${unique.length.toLocaleString('en-IN')}</strong> transactions from:<br>` +
+      `<span class="used-files">${usedFiles.map(f => `<code>${escapeHtml(f)}</code>`).join(' · ')}</span>`,
       'ok'
     );
     showPreview(stats);
+  }
+
+  // ---------- helpers ----------
+  function entries(all, path) { return all[path]; }
+
+  function decodeText(bytes) {
+    if (!bytes || !bytes.length) return '';
+    // UTF-8 BOM
+    if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+      return new TextDecoder('utf-8').decode(bytes.subarray(3));
+    }
+    // UTF-16 LE BOM
+    if (bytes[0] === 0xFF && bytes[1] === 0xFE) {
+      return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+    }
+    // UTF-16 BE BOM
+    if (bytes[0] === 0xFE && bytes[1] === 0xFF) {
+      return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+    }
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function firstLines(text, n) {
+    if (!text) return '';
+    return text.split(/\r?\n/).slice(0, n).join('\n').slice(0, 400);
+  }
+
+  function escapeHtml(s) {
+    return (s == null ? '' : String(s)).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
   }
 
   async function handleFile(file) {
