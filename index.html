@@ -47,9 +47,9 @@
         <svg viewBox="0 0 24 24" class="dropzone-icon" aria-hidden="true">
           <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4a7.5 7.5 0 0 0-6.98 4.78A5.99 5.99 0 0 0 6 20h13a5 5 0 0 0 .35-9.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" fill="currentColor"/>
         </svg>
-        <div class="dz-main">Drop <strong>.csv</strong>, <strong>.json</strong> or <strong>.html</strong> here, or <span class="link">browse</span></div>
-        <div class="dz-sub">Google Takeout "Money sends and requests" / "Google transactions" / "My Activity" all work.</div>
-        <input id="fileInput" type="file" accept=".csv,.json,.html,.htm,text/csv,application/json,text/html" hidden />
+        <div class="dz-main">Drop your Takeout <strong>.zip</strong> (or <strong>.csv</strong> / <strong>.json</strong> / <strong>.html</strong>), or <span class="link">browse</span></div>
+        <div class="dz-sub">We'll unzip it in the browser and find the Google Pay files automatically. Nothing is uploaded.</div>
+        <input id="fileInput" type="file" accept=".csv,.json,.html,.htm,.zip,text/csv,application/json,text/html,application/zip,application/x-zip-compressed" hidden />
       </label>
 
       <div class="upload-actions">
@@ -126,7 +126,7 @@
             Click <strong>OK</strong>.
           </li>
           <li>Hit <strong>Next step</strong> → keep <em>File type</em> as <strong>.zip</strong> and <em>File size</em> as <strong>2&nbsp;GB</strong>, then <strong>Create export</strong>. The zip should now be well under 1&nbsp;MB.</li>
-          <li>Email arrives in a few minutes. Download, unzip, drop the CSV from <em>Google Pay / Money sends and requests /</em> above. (You can also drop <em>Google transactions / Google transactions.csv</em>.)</li>
+          <li>Email arrives in a few minutes. Download the <code>takeout-*.zip</code> and <strong>drop the whole zip above</strong> — no need to unzip, we find the Google Pay files for you.</li>
         </ol>
         <div class="howto-tip">
           Formats are locked by Google — you can't flip <em>My Activity</em> from HTML to JSON. That's why we skip it: the two CSVs above have everything we need and are tiny.
@@ -194,7 +194,7 @@
     <svg viewBox="0 0 24 24" class="lock" aria-hidden="true"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.74V18h-2v-1.26A2 2 0 0 1 12 13z" fill="currentColor"/></svg>
     <div>
       <strong>Everything stays on your device.</strong>
-      This is a static page. Your CSV is parsed with JavaScript in your browser —
+      This is a static page. Your zip is unpacked and parsed with JavaScript in your browser —
       no uploads, no accounts, no tracking. Close the tab and your data is gone.
     </div>
   </div>
@@ -205,6 +205,7 @@
   <div>Not affiliated with Google. "Google Pay" is a trademark of Google LLC.</div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.min.js" crossorigin="anonymous"></script>
 <script src="js/parser.js"></script>
 <script src="js/home.js"></script>
 </body>

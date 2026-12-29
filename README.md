@@ -54,8 +54,9 @@ two small CSVs:
    My Activity to JSON.
 
 4. **Next step → Create export** (`.zip`, `2 GB`). Zip will be under 1 MB.
-5. Email arrives in a few minutes. Download, unzip, drop
-   `Google Pay / Money sends and requests / <file>.csv` into the app.
+5. Email arrives in a few minutes. Download the `takeout-*.zip` and **drop the
+   whole zip** into the app — it's unpacked in your browser and the right files
+   are found automatically. No manual unzip needed.
 
 ### B. From the Google Pay app
 
