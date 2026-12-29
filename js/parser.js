@@ -27,12 +27,27 @@
   }
 
   /* ---------- Header detection ---------- */
+  // Covers the simple schema, Google Takeout "Money sends and requests" and
+  // "Google transactions", and typical bank statement CSVs.
   const FIELD_MAP = {
-    date: ['date','transaction date','txn date','activity date','time','timestamp','datetime'],
-    type: ['type','txn type','direction','debit/credit','dr/cr'],
-    party: ['party','to','from','name','payee','payer','merchant','description','title','details','narration','remarks','particulars'],
-    amount: ['amount','amt','value','inr','rupees','transaction amount','debit','credit'],
-    note: ['note','notes','message','memo','comment','purpose']
+    date: [
+      'date','transaction date','txn date','activity date','time','timestamp','datetime',
+      'transaction time','created','created at','created on','event time','recorded on'
+    ],
+    type: [
+      'type','txn type','direction','debit/credit','dr/cr','transaction type','payment type',
+      'activity type','status type','send/request','direction of money'
+    ],
+    party: [
+      'party','to','from','name','payee','payer','merchant','description','title','details',
+      'narration','remarks','particulars','recipient','sender','counterparty','contact',
+      'contact name','payee name','payer name','recipient name','sender name','vpa','paid to','received from','merchant name'
+    ],
+    amount: [
+      'amount','amt','value','inr','rupees','transaction amount','debit','credit',
+      'amount inr','amount rs','amount in inr','paid amount','received amount','total amount'
+    ],
+    note: ['note','notes','message','memo','comment','purpose','description note','remark']
   };
 
   function normHeader(h) {
@@ -90,8 +105,8 @@
       if (!isNaN(num)) return num < 0 ? 'sent' : 'received';
       return 'sent';
     }
-    if (/sent|debit|paid|out|dr|withdraw/.test(t)) return 'sent';
-    if (/received|credit|in|cr|deposit|refund/.test(t)) return 'received';
+    if (/send|sent|debit|paid|pay|out|dr\b|withdraw|request\s*sent|outgoing/.test(t)) return 'sent';
+    if (/receive|received|credit|in\b|cr\b|deposit|refund|incoming|request\s*received/.test(t)) return 'received';
     return 'sent';
   }
 
@@ -105,6 +120,51 @@
     return s || 'Unknown';
   }
 
+  /* ---------- Parse one activity title into a txn ---------- */
+  // Handles: "Paid ₹189.00 to Zepto using UPI", "Sent ₹500 to Rohan Mehta",
+  // "Received ₹5,000 from Mom", "Transferred ₹2,340 to IRCTC", "Refunded ₹189 from Zepto".
+  const TITLE_RE = /^(Paid|Sent|Transferred|Received|Refunded|Requested)\s+(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s+(to|from)\s+(.+?)(?:\s+(?:using|via|from|with)\b.*)?$/i;
+  function titleToTxn(title, date) {
+    const m = (title || '').trim().match(TITLE_RE);
+    if (!m) return null;
+    const verb = m[1].toLowerCase();
+    const amount = parseAmount(m[2]);
+    if (amount <= 0) return null;
+    const type = (verb === 'received' || verb === 'refunded') ? 'received' : 'sent';
+    return { date, type, party: cleanParty(m[4]), amount, note: '' };
+  }
+
+  /* ---------- Parse Takeout HTML ("My Activity.html") ---------- */
+  function parseTakeoutHTML(html) {
+    let doc;
+    try {
+      doc = new DOMParser().parseFromString(html, 'text/html');
+    } catch {
+      return { txns: [], error: 'Could not read that HTML file.' };
+    }
+    // Takeout wraps each event in div.content-cell inside div.outer-cell
+    let cells = Array.from(doc.querySelectorAll('div.content-cell'));
+    if (!cells.length) cells = Array.from(doc.querySelectorAll('div.outer-cell'));
+    const txns = [];
+    for (const cell of cells) {
+      // Title text sits before the first <br>, date after it.
+      const htmlInner = cell.innerHTML;
+      const parts = htmlInner.split(/<br\s*\/?>/i);
+      if (parts.length < 2) continue;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = parts[0];
+      const title = tmp.textContent.replace(/\s+/g, ' ').trim();
+      tmp.innerHTML = parts[1];
+      const dateStr = tmp.textContent.replace(/\s+/g, ' ').trim();
+      const d = parseDate(dateStr);
+      if (!d) continue;
+      const t = titleToTxn(title, d);
+      if (t) txns.push(t);
+    }
+    if (!txns.length) return { txns: [], error: 'No Google Pay transactions found in this HTML. Make sure it is Takeout → Google Pay → My Activity.' };
+    return { txns, error: null };
+  }
+
   /* ---------- Parse Takeout JSON ("My Activity.json") ---------- */
   function parseTakeoutJSON(data) {
     // Takeout: [{header:"Google Pay", title:"Paid ₹189 to Zepto", time:"2026-..."}...]
@@ -116,27 +176,23 @@
       const timeStr = item.time || item.timestamp || item.date;
       const d = parseDate(timeStr);
       if (!d) continue;
-
-      // Match: "Paid ₹189.00 to Zepto", "Sent ₹500 to Rohan Mehta",
-      //        "Received ₹5,000 from Mom", "Transferred ₹2,340 to IRCTC"
-      const m = title.match(/^(Paid|Sent|Transferred|Received|Refunded)\s+(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s+(to|from)\s+(.+?)(?:\s+(?:using|via|from|with)\b.*)?$/i);
-      if (!m) continue;
-      const verb = m[1].toLowerCase();
-      const amount = parseAmount(m[2]);
-      if (amount <= 0) continue;
-      const party = cleanParty(m[4]);
-      const type = (verb === 'received' || verb === 'refunded') ? 'received' : 'sent';
-
-      txns.push({ date: d, type, party, amount, note: '' });
+      const t = titleToTxn(title, d);
+      if (t) txns.push(t);
     }
     if (!txns.length) return { txns: [], error: 'No Google Pay transactions found in this JSON. Make sure you picked My Activity → Google Pay.' };
     return { txns, error: null };
   }
 
-  /* ---------- Parse CSV → transactions ---------- */
+  /* ---------- Parse CSV / JSON / HTML → transactions ---------- */
   GPW.parse = function (text) {
-    // Sniff for JSON — Takeout's My Activity.json
     const trimmed = (text || '').trimStart();
+
+    // Sniff for HTML — Takeout's My Activity.html
+    if (/^<(!doctype|html|div|meta|body)/i.test(trimmed)) {
+      return parseTakeoutHTML(trimmed);
+    }
+
+    // Sniff for JSON — Takeout's My Activity.json
     if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
       try {
         const data = JSON.parse(trimmed);
@@ -145,6 +201,7 @@
         return { txns: [], error: 'That looks like JSON but we could not parse it. Make sure it is the raw "My Activity.json" from Takeout.' };
       }
     }
+
     const csvText = text;
     const rows = splitCSV(csvText);
     if (!rows.length) return { txns: [], error: 'The file is empty.' };

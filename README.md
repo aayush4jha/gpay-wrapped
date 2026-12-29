@@ -38,18 +38,24 @@ Takeout is the one that always does.
 
 ### A. Google Takeout (most reliable — slim mode)
 
-Takeout defaults to including every receipt, screenshot and attachment, which
-blows the zip up to 1 GB+. Slim it down first:
+Google Pay ships 8 data slices in Takeout and ticks them all by default. One is
+HTML, another is receipt images — that's where the GBs come from. Pick only the
+two small CSVs:
 
 1. Visit [takeout.google.com](https://takeout.google.com/settings/takeout/custom/google_pay) (sign in with the Google account linked to GPay).
 2. **Deselect all**, then tick **Google Pay**.
-3. **Click "All Google Pay data included"** on the Google Pay row, and in the dialog:
-   - **Deselect** *Documents and receipts*, *Images and attachments*, and any *attachments* option.
-   - **Keep only** *My Activity*.
-   - Click **OK**.
-4. (Optional, smaller still) Click **Multiple formats** → set *My Activity* to **JSON**.
-5. **Next step → Create export** (format `.zip`, file size `2 GB` is fine — the slim zip will be well under 10 MB).
-6. Email arrives in a few minutes. Download, unzip, drop `Google Pay / My Activity / My Activity.csv` (or `.json`) into the app.
+3. Click **"All Google Pay data included"** on the Google Pay row. In the dialog
+   **uncheck everything**, then tick only:
+   - **Money sends and requests** *(CSV, a few KB)* — your UPI sends & receives. The main one.
+   - **Google transactions** *(CSV, a few KB)* — optional. Play / YouTube / GPay balance purchases.
+
+   Skip: *My Activity (HTML)*, *Group expenses*, *Rewards earned*, *Social Campaign*,
+   *Chat messages*, *Spots activity*. Formats are locked by Google — you can't flip
+   My Activity to JSON.
+
+4. **Next step → Create export** (`.zip`, `2 GB`). Zip will be under 1 MB.
+5. Email arrives in a few minutes. Download, unzip, drop
+   `Google Pay / Money sends and requests / <file>.csv` into the app.
 
 ### B. From the Google Pay app
 
