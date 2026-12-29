@@ -87,86 +87,87 @@
   <div class="howto-inner">
     <div class="step-pill">Step 2 (if you haven't)</div>
     <h2>How to export your Google Pay transactions</h2>
-    <p class="howto-lead">The in-app menu keeps changing — if one path doesn't match your app, try the next. Takeout is the one that always works.</p>
+    <p class="howto-lead">For the <strong>complete</strong> year — every QR scan, every UPI tap — you need a <strong>bank statement</strong>. Google Takeout only has the slice that sits on Google's own servers (P2P requests, Play purchases); the UPI payments you see in the GPay app are live-fetched from your bank, so only the bank can give them all back to you.</p>
 
     <div class="size-banner">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z" fill="currentColor"/></svg>
       <div>
-        <strong>Getting a 1&nbsp;GB+ Takeout zip?</strong>
-        Google Pay ships 8 different data slices and ticks them all by default — one is HTML activity, another is receipt images. Untick everything except the two small CSVs. See <a href="#slim-takeout">how to slim it down to under 1&nbsp;MB</a>.
+        <strong>Why Takeout alone is incomplete.</strong>
+        Your GPay app's Transactions tab queries your bank over UPI/NPCI live — none of that history is on Google's servers, so Takeout can't export it. The bank statement route below pulls <em>every</em> UPI transaction for the period.
       </div>
     </div>
 
     <div class="howto-grid">
 
-      <article class="howto-card recommended" id="slim-takeout">
+      <article class="howto-card recommended">
         <div class="howto-num">A</div>
-        <div class="recommend-chip">Most reliable · a few MB</div>
-        <h3>Google Takeout <span class="h3-sub">(slim mode)</span></h3>
+        <div class="recommend-chip">The complete year · every UPI txn</div>
+        <h3>Bank statement <span class="h3-sub">(the only complete source)</span></h3>
+        <p class="sub-lead">Your GPay transactions live on your bank's servers, not Google's. Any of these routes pulls them back.</p>
         <ol>
-          <li>Open <a href="https://takeout.google.com/settings/takeout/custom/google_pay" target="_blank" rel="noopener">takeout.google.com</a> and sign in with the Google account linked to your GPay.</li>
-          <li>Click <strong>Deselect all</strong>, then scroll and tick only <strong>Google Pay</strong>.</li>
           <li class="highlight-step">
-            <strong>Pick the data we need</strong> — click <strong>All Google Pay data included</strong> on the Google Pay row. In the "Google Pay content options" dialog, <em>uncheck everything</em>, then tick:
-            <ul class="howto-list tight check-list">
-              <li><strong>My Activity</strong> <span class="pill blue">HTML · the main one</span> — <strong>every merchant payment</strong> (QR scans at shops, Zomato, Zepto, Uber). We parse the HTML in-browser. Tick this one for sure.</li>
-              <li><strong>Money sends and requests</strong> <span class="pill">CSV · a few KB</span> — person-to-person money you sent or requested via GPay. Often empty if you only scan merchants.</li>
-              <li><strong>Google transactions</strong> <span class="pill">CSV · a few KB</span> — Play / YouTube / GPay-balance purchases. Optional.</li>
+            <strong>From the Google Pay app</strong> (easiest — the app forwards the request to your bank):
+            <ul class="howto-list tight">
+              <li>Tap your <strong>profile picture</strong> → <strong>Bank account</strong> / <strong>Payment methods</strong>.</li>
+              <li>Tap the bank you want → <strong>Get bank statement</strong> (or <strong>View transactions</strong> → <strong>Download statement</strong>).</li>
+              <li>Pick <strong>Jan 1, 2026 → today</strong>, choose <strong>XLS / CSV</strong>.</li>
+              <li>Statement is emailed to you by your bank in a few minutes.</li>
             </ul>
-            <div class="skip-note">
-              <strong>Skip these</strong> — attachments and extras you don't need:
-              <span class="skip-tags">
-                <span>Group expenses (images)</span>
-                <span>Rewards earned</span>
-                <span>Social Campaign</span>
-                <span>Chat messages</span>
-                <span>Spots activity</span>
-              </span>
-            </div>
-            Click <strong>OK</strong>.
           </li>
-          <li>Hit <strong>Next step</strong> → keep <em>File type</em> as <strong>.zip</strong> and <em>File size</em> as <strong>2&nbsp;GB</strong>, then <strong>Create export</strong>. The zip should now be well under 1&nbsp;MB.</li>
-          <li>Email arrives in a few minutes. Download the <code>takeout-*.zip</code> and <strong>drop the whole zip above</strong> — no need to unzip, we find the Google Pay files for you.</li>
+          <li>
+            <strong>Or from your bank's netbanking / app directly</strong> —
+            HDFC, ICICI, SBI, Axis, Kotak, YES Bank, PNB and others all offer
+            <em>"Download e-statement"</em> in CSV or XLS. Same date range, same email delivery.
+          </li>
+          <li>
+            Drop the CSV above. We handle Indian bank formats automatically — separate
+            <code>Debit</code> / <code>Credit</code> columns, UPI narration strings, the lot.
+            We pull the merchant name out of <code>UPI/P2M/…/ZEPTO MARKETPLACE/…</code>.
+          </li>
         </ol>
         <div class="howto-tip">
-          Formats are locked by Google — <em>My Activity</em> only comes as HTML, but that's fine: we parse it in the browser. The resulting zip is usually a few MB, well under the GB you'd get if you ticked everything.
+          Only got a PDF? Open it in Google Sheets (<em>File → Import</em>, then <em>File → Download → CSV</em>), or ask the bank to resend as XLS/CSV. Scanned/image PDFs won't work — ask for a data statement.
         </div>
       </article>
 
       <article class="howto-card">
         <div class="howto-num">B</div>
-        <h3>From the Google Pay app</h3>
-        <p class="sub-lead">The option moves around. One of these usually works:</p>
+        <h3>Google Takeout <span class="h3-sub">(supplemental)</span></h3>
+        <p class="sub-lead">What Google <em>does</em> store: Play/YouTube purchases, in-app GPay-balance payments and P2P money sends via the Request flow. Use this to top up a bank statement.</p>
         <ol>
-          <li>Open <strong>Google Pay</strong>, tap your <strong>profile picture</strong> (top-right).</li>
-          <li>Try, in order:
-            <ul class="howto-list tight">
-              <li><strong>Payment methods</strong> → tap your bank → <strong>Get bank statement</strong>.</li>
-              <li>Scroll the profile page for <strong>Transactions</strong> or <strong>Activity</strong> → <strong>Get statement</strong> / <strong>Download statement</strong>.</li>
-              <li>From the home screen, tap the <strong>search icon</strong> and type <em>statement</em>.</li>
-              <li>Open <strong>Help</strong> → <strong>Chat with us</strong> → ask for a statement for Jan 1, 2026 → today.</li>
+          <li>Open <a href="https://takeout.google.com/settings/takeout/custom/google_pay" target="_blank" rel="noopener">takeout.google.com</a>, sign in with your GPay-linked account.</li>
+          <li><strong>Deselect all</strong> → tick only <strong>Google Pay</strong>.</li>
+          <li class="highlight-step">
+            Click <strong>All Google Pay data included</strong>. <em>Uncheck everything</em>, then tick:
+            <ul class="howto-list tight check-list">
+              <li><strong>My Activity</strong> <span class="pill blue">HTML</span> — merchant payments Google saw go through its servers.</li>
+              <li><strong>Money sends and requests</strong> <span class="pill">CSV</span> — the P2P Request flow (often empty).</li>
+              <li><strong>Google transactions</strong> <span class="pill">CSV</span> — Play / YouTube / GPay-balance.</li>
             </ul>
+            Skip images, attachments, chat, rewards, groups.
           </li>
-          <li>Pick the date range and <strong>Excel/CSV</strong> (not PDF). It emails to your Gmail.</li>
+          <li><strong>Next step → Create export</strong> (zip, 2 GB). Drop the <code>takeout-*.zip</code> above — we unzip in-browser.</li>
         </ol>
         <div class="howto-tip">
-          Stuck with PDF only? Open it in Google Sheets (<em>File → Import</em>), then <em>File → Download → CSV</em>.
+          Takeout alone will miss most of your year — bank UPI transfers don't touch Google's servers. Combine it with a bank statement for the full picture.
         </div>
       </article>
 
       <article class="howto-card">
         <div class="howto-num">C</div>
-        <h3>From Gmail (fallback)</h3>
-        <p class="sub-lead">GPay emails you a receipt for every payment. You can build a CSV from those.</p>
+        <h3>From Gmail <span class="h3-sub">(last resort)</span></h3>
+        <p class="sub-lead">If neither bank nor Takeout works for you, build a CSV from the UPI emails your bank sends for every payment.</p>
         <ol>
-          <li>Open <a href="https://mail.google.com/mail/u/0/#search/from%3Agooglepay-noreply%40google.com" target="_blank" rel="noopener">Gmail</a> and run this search:
-<pre class="code tiny">from:googlepay-noreply@google.com after:2026/01/01</pre>
+          <li>Open <a href="https://mail.google.com" target="_blank" rel="noopener">Gmail</a> and search (one of):
+<pre class="code tiny">from:googlepay-noreply@google.com after:2026/01/01
+subject:("UPI" OR "transaction alert") after:2026/01/01
+from:(alerts@hdfcbank OR alerts@axisbank OR noreply@sbi) after:2026/01/01</pre>
           </li>
-          <li>Each email has the party, amount and date. Paste the list into a Google Sheet.</li>
+          <li>Each email has the party, amount and date. Copy into a Google Sheet.</li>
           <li><em>File → Download → CSV</em>, then drop it above using the simple format shown below.</li>
         </ol>
         <div class="howto-tip">
-          Works even if the app hides the statement button. Slower, but it's your real data.
+          Slower, but it's your real data. Expect ~95% coverage — some banks don't email every alert.
         </div>
       </article>
 

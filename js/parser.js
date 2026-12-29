@@ -27,25 +27,40 @@
   }
 
   /* ---------- Header detection ---------- */
-  // Covers the simple schema, Google Takeout "Money sends and requests" and
-  // "Google transactions", and typical bank statement CSVs.
+  // Covers the simple schema, Google Takeout "Money sends and requests" /
+  // "Google transactions", and typical Indian bank statement CSVs (HDFC, ICICI,
+  // SBI, Axis, Kotak, YES).
   const FIELD_MAP = {
     date: [
       'date','transaction date','txn date','activity date','time','timestamp','datetime',
-      'transaction time','created','created at','created on','event time','recorded on'
+      'transaction time','created','created at','created on','event time','recorded on',
+      'value date','post date','posting date','date of transaction','tran date','trans date'
     ],
     type: [
       'type','txn type','direction','debit/credit','dr/cr','transaction type','payment type',
-      'activity type','status type','send/request','direction of money'
+      'activity type','status type','send/request','direction of money','deposit/withdrawal'
     ],
     party: [
       'party','to','from','name','payee','payer','merchant','description','title','details',
       'narration','remarks','particulars','recipient','sender','counterparty','contact',
-      'contact name','payee name','payer name','recipient name','sender name','vpa','paid to','received from','merchant name'
+      'contact name','payee name','payer name','recipient name','sender name','vpa','paid to',
+      'received from','merchant name','transaction remarks','narration/description',
+      'transaction details','chq/ref no narration'
     ],
     amount: [
-      'amount','amt','value','inr','rupees','transaction amount','debit','credit',
+      'amount','amt','value','inr','rupees','transaction amount',
       'amount inr','amount rs','amount in inr','paid amount','received amount','total amount'
+    ],
+    // Indian bank statements split flows into separate columns.
+    debit: [
+      'debit','withdrawal','withdrawal amt','withdrawal amount','withdrawals',
+      'debit amount','dr amount','dr','debit (inr)','debit amt','debit inr',
+      'withdrawal amt.','paid out','money out','out','amount debited'
+    ],
+    credit: [
+      'credit','deposit','deposit amt','deposit amount','deposits',
+      'credit amount','cr amount','cr','credit (inr)','credit amt','credit inr',
+      'deposit amt.','paid in','money in','in','amount credited'
     ],
     note: ['note','notes','message','memo','comment','purpose','description note','remark']
   };
@@ -147,14 +162,61 @@
     return 'sent';
   }
 
-  /* ---------- Clean party name ---------- */
+  /* ---------- Clean party name ----------
+     Handles plain names, Takeout patterns, and UPI narration strings seen on
+     Indian bank statements, e.g.:
+       UPI/P2A/412345678901/ROHAN MEHTA/HDFC/UPI
+       UPI-ZEPTO MARKETPLACE PRIVATE L-zepto@okaxis-SBIN-REF123
+       NEFT INW/HDFC/N026121612345/ACME PVT LTD/From-SOME NAME
+       IMPS/P2P/ROHAN MEHTA/9876543210/Note
+  */
   function cleanParty(s) {
     if (!s) return 'Unknown';
-    s = s.toString().replace(/\s+/g, ' ').trim();
-    // Common Google Takeout patterns
-    s = s.replace(/^(Paid to|Sent to|Received from|From|To)\s+/i, '');
-    s = s.replace(/Using .*$/i, '').trim();
-    return s || 'Unknown';
+    let str = s.toString().replace(/\s+/g, ' ').trim();
+
+    // Takeout-ish prefixes
+    str = str.replace(/^(Paid to|Sent to|Received from|From|To)\s+/i, '');
+    str = str.replace(/\s+Using .*$/i, '');
+
+    // Strip wrapping quotes some bank CSVs add
+    str = str.replace(/^["']+|["']+$/g, '').trim();
+
+    // UPI narration: pick the most-name-like segment.
+    const upiMarker = /^(UPI|IMPS|NEFT|RTGS|POS|ATM|CHRG|FEE)[\/\-:]/i;
+    if (upiMarker.test(str)) {
+      const parts = str.split(/[\/\|\-]+/).map(x => x.trim()).filter(Boolean);
+      // Drop rail / channel / bank IFSC-like / numeric id / short ref tokens.
+      const BAD = /^(UPI|P2P|P2M|P2A|IMPS|NEFT|RTGS|POS|ATM|CMS|INW|OUT|CHRG|FEE|REF|REFUND|TRF|TRANSFER|BY|TO|FROM|USING|VIA|OK[A-Z]+|HDFC|ICIC|SBIN|AXIS|KKBK|UTIB|YESB|PUNB|IDFB|CNRB|BARB)$/i;
+      const looksVPA = s => /@/.test(s);
+      const isAllDigits = s => /^\d+$/.test(s) && s.length >= 6;
+      const looksIFSC = s => /^[A-Z]{4}0[A-Z0-9]{6}$/.test(s);
+      const candidates = parts.filter(p => {
+        if (BAD.test(p)) return false;
+        if (isAllDigits(p)) return false;
+        if (looksIFSC(p)) return false;
+        if (p.length < 2) return false;
+        if (/^REF\d+$/i.test(p)) return false;
+        return true;
+      });
+      // Prefer the longest alphabetic-rich candidate, falling back to the first.
+      candidates.sort((a, b) => {
+        const score = x => (x.replace(/[^a-zA-Z]/g, '').length);
+        return score(b) - score(a);
+      });
+      let pick = candidates[0] || parts.find(p => !BAD.test(p)) || str;
+      // If it's a VPA like "zepto@okaxis", use the handle.
+      if (looksVPA(pick)) pick = pick.split('@')[0];
+      str = pick;
+    }
+
+    // Collapse screaming case: "ZEPTO MARKETPLACE PRIVATE L" → "Zepto Marketplace Private L"
+    if (str === str.toUpperCase() && /[A-Z]/.test(str)) {
+      str = str.toLowerCase().replace(/\b[a-z]/g, m => m.toUpperCase());
+    }
+    // Drop common company suffixes that just add noise.
+    str = str.replace(/\s+(Private|Pvt\.?|Ltd\.?|Llp|Limited|Technologies|Services|Solutions|Inc\.?|Company|Pte\.?)\b.*$/i, '').trim();
+
+    return str || 'Unknown';
   }
 
   /* ---------- Parse one activity title into a txn ---------- */
@@ -244,13 +306,16 @@
     const rows = splitCSV(text);
     if (!rows.length) return { txns: [], error: 'The file is empty.' };
 
-    // Takeout sometimes puts a title or blank rows before the real header.
-    // Scan the first few rows and pick the one that looks most like a header
-    // (has both a date-ish column and an amount-ish column).
+    // Bank statements often put a 5-10 row header block before the table
+    // (account number, period, branch). Scan the first ~15 rows for a row that
+    // resolves (date + (amount OR debit OR credit)).
     let headerIdx = -1, map = {};
-    for (let i = 0; i < Math.min(rows.length, 8); i++) {
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
       const candidate = resolveHeaders(rows[i]);
-      if (candidate.date !== undefined && candidate.amount !== undefined) {
+      const hasAmount = candidate.amount !== undefined ||
+                        candidate.debit !== undefined ||
+                        candidate.credit !== undefined;
+      if (candidate.date !== undefined && hasAmount) {
         headerIdx = i; map = candidate; break;
       }
     }
@@ -268,14 +333,33 @@
     }
 
     const body = rows.slice(headerIdx + 1);
+    const hasSplitColumns = map.debit !== undefined || map.credit !== undefined;
     const txns = [];
     for (const r of body) {
-      const dateStr = r[map.date];
-      const amountStr = r[map.amount];
-      const d = parseDate(dateStr);
-      const a = parseAmount(amountStr);
-      if (!d || a <= 0) continue;
-      // Pick the non-empty party from whichever To/From column has a value.
+      const d = parseDate(r[map.date]);
+      if (!d) continue;
+
+      // Amount + type — either one amount column + a type column, or split
+      // Debit/Credit columns (Indian bank statements).
+      let amount = 0, type = 'sent', amountStr = '';
+      if (hasSplitColumns) {
+        const dr = map.debit !== undefined ? parseAmount(r[map.debit]) : 0;
+        const cr = map.credit !== undefined ? parseAmount(r[map.credit]) : 0;
+        if (dr > 0) { amount = dr; type = 'sent'; amountStr = r[map.debit]; }
+        else if (cr > 0) { amount = cr; type = 'received'; amountStr = r[map.credit]; }
+        else if (map.amount !== undefined) {
+          amountStr = r[map.amount];
+          amount = parseAmount(amountStr);
+          type = parseType(map.type !== undefined ? r[map.type] : '', amountStr);
+        }
+      } else {
+        amountStr = r[map.amount];
+        amount = parseAmount(amountStr);
+        type = parseType(map.type !== undefined ? r[map.type] : '', amountStr);
+      }
+      if (amount <= 0) continue;
+
+      // Pick the non-empty party value from whichever To/From/etc. column has one.
       let partyValue = '';
       if (map._partyCols && map._partyCols.length) {
         for (const c of map._partyCols) {
@@ -285,11 +369,12 @@
       } else if (map.party !== undefined) {
         partyValue = r[map.party] || '';
       }
+
       txns.push({
         date: d,
-        type: parseType(map.type !== undefined ? r[map.type] : '', amountStr),
+        type,
         party: cleanParty(partyValue),
-        amount: a,
+        amount,
         note: map.note !== undefined ? (r[map.note] || '') : ''
       });
     }

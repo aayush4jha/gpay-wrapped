@@ -33,10 +33,26 @@ dropping your own CSV works from a plain `file://` open too.
 
 ## How to export your Google Pay data
 
-The in-app menu moves around between builds. Pick whichever works for you —
-Takeout is the one that always does.
+For the **complete year** — every UPI tap, every QR scan — you need a **bank
+statement**. Google Takeout only has the slice on Google's own servers
+(Play/YouTube buys, P2P Request flow); the UPI payments in the GPay app are
+live-fetched from your bank, so only the bank has the full history.
 
-### A. Google Takeout (most reliable — slim mode)
+### A. Bank statement (every UPI transaction — the complete source)
+
+Any of these routes:
+
+- **From the Google Pay app** — profile picture → *Bank account* / *Payment
+  methods* → tap your bank → **Get bank statement**. The app forwards the
+  request to your bank, which emails back an XLS/CSV. Pick the full-year range.
+- **From your bank directly** — HDFC, ICICI, SBI, Axis, Kotak, YES, PNB and
+  others all offer "Download e-statement" in CSV/XLS from netbanking or the
+  bank's app. Request a `Jan 1 → today` range.
+- Drop the CSV above. Indian bank formats (separate Debit/Credit columns, UPI
+  narration strings like `UPI/P2M/412…/ZEPTO MARKETPLACE…`) are auto-detected
+  and the merchant name is pulled out of the narration.
+
+### B. Google Takeout (supplemental — slim mode)
 
 Google Pay ships 8 data slices in Takeout and ticks them all by default. One is
 HTML, another is receipt images — that's where the GBs come from. Pick only the
@@ -61,23 +77,19 @@ two small CSVs:
    whole zip** into the app — it's unpacked in your browser and the right files
    are found automatically. No manual unzip needed.
 
-### B. From the Google Pay app
+### C. From Gmail (last resort)
 
-The option moves around. Try these in order:
+If you can't get a bank statement and Takeout isn't enough, build a CSV from
+your UPI alert emails. In Gmail search:
 
-- Profile picture → **Payment methods** → tap your bank → **Get bank statement**.
-- Profile picture → **Transactions** / **Activity** → **Download statement**.
-- Tap the **search icon** on the home screen and type `statement`.
-- Open **Help → Chat with us** and ask for a statement for your date range.
+```
+from:googlepay-noreply@google.com after:2026/01/01
+subject:("UPI" OR "transaction alert") after:2026/01/01
+from:(alerts@hdfcbank OR alerts@axisbank OR noreply@sbi) after:2026/01/01
+```
 
-Pick **Excel/CSV** (not PDF). It arrives in Gmail. If you only get PDF, open it in
-Google Sheets (*File → Import*), then *File → Download → CSV*.
-
-### C. From Gmail (fallback)
-
-GPay emails you a receipt for every payment. Search Gmail for
-`from:googlepay-noreply@google.com after:2026/01/01`, paste the matches into a
-Google Sheet, download as CSV.
+Paste matches into a Google Sheet, download as CSV. ~95% coverage — some banks
+skip emails for sub-₹500 amounts.
 
 ### CSV we accept
 
