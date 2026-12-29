@@ -95,30 +95,45 @@
       let text = '';
       try {
         text = decodeText(entries(allEntries, p));
+        const rowCount = countRows(text);
         const { txns, error } = GPW.parse(text);
         if (txns && txns.length) {
           allTxns.push(...txns);
           usedFiles.push(p.split('/').pop());
-          diagnostics.push({ path: p, count: txns.length, preview: firstLines(text, 3) });
+          diagnostics.push({ path: p, count: txns.length, rowCount, preview: firstLines(text, 8) });
         } else {
-          diagnostics.push({ path: p, count: 0, error: error || 'no transactions', preview: firstLines(text, 3) });
+          diagnostics.push({ path: p, count: 0, rowCount, error: error || 'no transactions', preview: firstLines(text, 8) });
         }
       } catch (e) {
-        diagnostics.push({ path: p, count: 0, error: e.message, preview: firstLines(text, 3) });
+        diagnostics.push({ path: p, count: 0, rowCount: 0, error: e.message, preview: firstLines(text, 8) });
       }
     }
 
     if (!allTxns.length) {
+      // Special case: every file has only a header (user has no money sends/requests for this period).
+      const allEmpty = diagnostics.every(d => d.rowCount <= 1);
       const detail = diagnostics.map(d =>
         `<div class="diag-row">` +
-          `<div class="diag-head"><code>${escapeHtml(d.path)}</code> — <span class="diag-err">${escapeHtml(d.error || 'no match')}</span></div>` +
+          `<div class="diag-head"><code>${escapeHtml(d.path)}</code> — ` +
+          `<span class="diag-err">${escapeHtml(d.error || 'no match')}</span> ` +
+          `<span class="diag-meta">(${d.rowCount} line${d.rowCount === 1 ? '' : 's'})</span></div>` +
           `<pre class="diag-prev">${escapeHtml(d.preview)}</pre>` +
         `</div>`
       ).join('');
+
+      const hint = allEmpty
+        ? `<div class="hint">
+             <strong>Looks like your file has only a header row.</strong>
+             Takeout's <em>Money sends and requests</em> only covers person-to-person money you sent or requested.
+             If you mostly pay by scanning QR codes at shops, those live under <em>My Activity</em> instead — re-export from Takeout with
+             <strong>My Activity</strong> ticked (it's HTML, we read it) and drop the new zip here.
+           </div>`
+        : `<div class="hint">If you see your real column names or row format above, send me a screenshot and the parser can be taught to recognise them.</div>`;
+
       setStatus(
         `Found ${paths.length} candidate file${paths.length === 1 ? '' : 's'} inside the zip, but couldn't read transactions from any.<br>` +
         `<details open><summary>Show what was tried</summary><div class="diag">${detail}</div></details>` +
-        `<div class="hint">If you see your real column names above, send me them — the parser can be taught to recognise them.</div>`,
+        hint,
         'err'
       );
       return;
@@ -165,7 +180,11 @@
 
   function firstLines(text, n) {
     if (!text) return '';
-    return text.split(/\r?\n/).slice(0, n).join('\n').slice(0, 400);
+    return text.split(/\r?\n/).slice(0, n).join('\n').slice(0, 1600);
+  }
+  function countRows(text) {
+    if (!text) return 0;
+    return text.split(/\r?\n/).filter(l => l.trim() !== '').length;
   }
 
   function escapeHtml(s) {

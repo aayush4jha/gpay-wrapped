@@ -172,10 +172,11 @@ button{font-family:inherit; cursor:pointer}
 .diag-prev{
   margin:0; padding:8px 10px; background:#0f172a; color:#dbe4ff;
   border-radius:6px; font-size:12px; line-height:1.45; overflow:auto;
-  max-height:140px;
+  max-height:220px;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  white-space:pre;
+  white-space:pre-wrap; word-break:break-word;
 }
+.diag-meta{color:var(--ink-3); font-weight:500}
 .parse-status .hint{margin-top:10px; font-size:13px; opacity:.85}
 .used-files{display:inline-block; margin-top:4px; opacity:.9}
 .used-files code + code{margin-left:2px}
@@ -295,6 +296,7 @@ button{font-family:inherit; cursor:pointer}
   background:#e6f4ea; color:#137333; font-size:11px; font-weight:500;
   letter-spacing:.02em;
 }
+.pill.blue{background:#e8f0fe; color:var(--blue-700)}
 .skip-note{
   margin-top:10px; padding:10px 12px;
   background:#fff; border:1px dashed #d1d5db; border-radius:10px;

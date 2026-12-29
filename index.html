@@ -107,15 +107,15 @@
           <li>Open <a href="https://takeout.google.com/settings/takeout/custom/google_pay" target="_blank" rel="noopener">takeout.google.com</a> and sign in with the Google account linked to your GPay.</li>
           <li>Click <strong>Deselect all</strong>, then scroll and tick only <strong>Google Pay</strong>.</li>
           <li class="highlight-step">
-            <strong>Pick only the small CSVs</strong> — click <strong>All Google Pay data included</strong> on the Google Pay row. In the "Google Pay content options" dialog, <em>uncheck everything</em>, then tick only:
+            <strong>Pick the data we need</strong> — click <strong>All Google Pay data included</strong> on the Google Pay row. In the "Google Pay content options" dialog, <em>uncheck everything</em>, then tick:
             <ul class="howto-list tight check-list">
-              <li><strong>Money sends and requests</strong> <span class="pill">CSV · a few KB</span> — your UPI sends and receives. This is the main one.</li>
-              <li><strong>Google transactions</strong> <span class="pill">CSV · a few KB</span> — optional. Purchases on Play / YouTube / Google Pay balance.</li>
+              <li><strong>My Activity</strong> <span class="pill blue">HTML · the main one</span> — <strong>every merchant payment</strong> (QR scans at shops, Zomato, Zepto, Uber). We parse the HTML in-browser. Tick this one for sure.</li>
+              <li><strong>Money sends and requests</strong> <span class="pill">CSV · a few KB</span> — person-to-person money you sent or requested via GPay. Often empty if you only scan merchants.</li>
+              <li><strong>Google transactions</strong> <span class="pill">CSV · a few KB</span> — Play / YouTube / GPay-balance purchases. Optional.</li>
             </ul>
             <div class="skip-note">
-              <strong>Skip these</strong> — they're the GB-sized ones or not useful for a spend recap:
+              <strong>Skip these</strong> — attachments and extras you don't need:
               <span class="skip-tags">
-                <span>My Activity (HTML, bulky)</span>
                 <span>Group expenses (images)</span>
                 <span>Rewards earned</span>
                 <span>Social Campaign</span>
@@ -129,7 +129,7 @@
           <li>Email arrives in a few minutes. Download the <code>takeout-*.zip</code> and <strong>drop the whole zip above</strong> — no need to unzip, we find the Google Pay files for you.</li>
         </ol>
         <div class="howto-tip">
-          Formats are locked by Google — you can't flip <em>My Activity</em> from HTML to JSON. That's why we skip it: the two CSVs above have everything we need and are tiny.
+          Formats are locked by Google — <em>My Activity</em> only comes as HTML, but that's fine: we parse it in the browser. The resulting zip is usually a few MB, well under the GB you'd get if you ticked everything.
         </div>
       </article>
 

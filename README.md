@@ -45,13 +45,16 @@ two small CSVs:
 1. Visit [takeout.google.com](https://takeout.google.com/settings/takeout/custom/google_pay) (sign in with the Google account linked to GPay).
 2. **Deselect all**, then tick **Google Pay**.
 3. Click **"All Google Pay data included"** on the Google Pay row. In the dialog
-   **uncheck everything**, then tick only:
-   - **Money sends and requests** *(CSV, a few KB)* — your UPI sends & receives. The main one.
-   - **Google transactions** *(CSV, a few KB)* — optional. Play / YouTube / GPay balance purchases.
+   **uncheck everything**, then tick:
+   - **My Activity** *(HTML, main one)* — every merchant payment (QR scans at
+     shops, Zomato, Zepto, Uber). We parse the HTML in the browser.
+   - **Money sends and requests** *(CSV, a few KB)* — person-to-person sends and
+     requests. Often empty if you only scan merchants.
+   - **Google transactions** *(CSV, a few KB)* — optional. Play / YouTube /
+     GPay-balance purchases.
 
-   Skip: *My Activity (HTML)*, *Group expenses*, *Rewards earned*, *Social Campaign*,
-   *Chat messages*, *Spots activity*. Formats are locked by Google — you can't flip
-   My Activity to JSON.
+   Skip the rest (*Group expenses, Rewards earned, Social Campaign, Chat
+   messages, Spots activity*) — attachments and extras you don't need.
 
 4. **Next step → Create export** (`.zip`, `2 GB`). Zip will be under 1 MB.
 5. Email arrives in a few minutes. Download the `takeout-*.zip` and **drop the

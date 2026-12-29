@@ -76,32 +76,61 @@
   /* ---------- Date parsing ---------- */
   function parseDate(s) {
     if (!s) return null;
-    s = s.toString().trim();
-    // ISO-ish
-    let d = new Date(s);
+    let str = s.toString().trim();
+    if (!str) return null;
+    // Strip trailing timezone labels Date() can't parse ("IST", "GMT+5:30")
+    const tzStripped = str
+      .replace(/\s+(IST|UTC|GMT|PST|EST)(\s*[+\-]\s*\d{1,2}(?::?\d{2})?)?$/i, '')
+      .replace(/\s+\([^)]+\)$/, ''); // "(India Standard Time)"
+    // ISO-ish / RFC-ish — try the native parser first
+    let d = new Date(tzStripped);
+    if (!isNaN(d)) return d;
+    d = new Date(str);
     if (!isNaN(d)) return d;
 
-    // DD/MM/YYYY or DD-MM-YYYY
-    let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    // DD/MM/YYYY or DD-MM-YYYY (with optional time)
+    let m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
     if (m) {
       let [_, dd, mm, yy, hh, mi, ss] = m;
       yy = yy.length === 2 ? (+yy > 50 ? 1900 + +yy : 2000 + +yy) : +yy;
       return new Date(+yy, +mm - 1, +dd, +(hh || 0), +(mi || 0), +(ss || 0));
     }
-    // "Mar 4, 2026" / "4 Mar 2026"
-    m = s.match(/([A-Za-z]{3,})\s+(\d{1,2}),?\s+(\d{4})/);
-    if (m) { d = new Date(`${m[1]} ${m[2]} ${m[3]}`); if (!isNaN(d)) return d; }
-    m = s.match(/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
+    // "Mar 4, 2026, 9:14:33 AM" / "Mar 4, 2026"
+    m = str.match(/^([A-Za-z]{3,})\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i);
+    if (m) {
+      const month = m[1], day = +m[2], year = +m[3];
+      let hour = m[4] ? +m[4] : 0, min = m[5] ? +m[5] : 0, sec = m[6] ? +m[6] : 0;
+      if (m[7]) {
+        const isPM = /pm/i.test(m[7]);
+        if (isPM && hour < 12) hour += 12;
+        if (!isPM && hour === 12) hour = 0;
+      }
+      d = new Date(`${month} ${day} ${year} ${hour}:${min}:${sec}`);
+      if (!isNaN(d)) return d;
+    }
+    // "4 Mar 2026"
+    m = str.match(/(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
     if (m) { d = new Date(`${m[2]} ${m[1]} ${m[3]}`); if (!isNaN(d)) return d; }
     return null;
   }
 
   /* ---------- Amount parsing ---------- */
+  // Accepts "189", "₹189", "₹ 189.00", "INR 189", "Rs. 189", "189 INR",
+  // "189.00", "-189.00", "(189.00)", "1,89,000.00".
   function parseAmount(s) {
     if (s == null) return 0;
-    s = s.toString().replace(/[₹$,\s]/g, '').replace(/[^\d.\-]/g, '');
-    const n = parseFloat(s);
-    return isNaN(n) ? 0 : Math.abs(n);
+    let str = s.toString().trim();
+    // Treat accounting-style negatives "(123.45)" as negative
+    const paren = /^\(.+\)$/.test(str);
+    if (paren) str = str.slice(1, -1);
+    // Strip currency codes/symbols wherever they appear
+    str = str.replace(/\b(INR|Rs\.?|RUPEES|USD|EUR|GBP)\b/gi, '');
+    str = str.replace(/[₹$€£,\s]/g, '');
+    // Keep digits, one dot, one leading minus
+    str = str.replace(/[^\d.\-]/g, '');
+    const n = parseFloat(str);
+    if (isNaN(n)) return 0;
+    return Math.abs(n);
   }
 
   /* ---------- Type parsing ---------- */
