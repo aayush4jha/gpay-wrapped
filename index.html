@@ -47,9 +47,9 @@
         <svg viewBox="0 0 24 24" class="dropzone-icon" aria-hidden="true">
           <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4a7.5 7.5 0 0 0-6.98 4.78A5.99 5.99 0 0 0 6 20h13a5 5 0 0 0 .35-9.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" fill="currentColor"/>
         </svg>
-        <div class="dz-main">Drop <strong>.csv</strong> here, or <span class="link">browse</span></div>
-        <div class="dz-sub">We accept Google Takeout exports and the simple CSV below.</div>
-        <input id="fileInput" type="file" accept=".csv,text/csv" hidden />
+        <div class="dz-main">Drop <strong>.csv</strong> or <strong>.json</strong> here, or <span class="link">browse</span></div>
+        <div class="dz-sub">Google Takeout exports (JSON or HTML-table CSV) and the simple CSV below.</div>
+        <input id="fileInput" type="file" accept=".csv,.json,text/csv,application/json" hidden />
       </label>
 
       <div class="upload-actions">
@@ -89,21 +89,40 @@
     <h2>How to export your Google Pay transactions</h2>
     <p class="howto-lead">The in-app menu keeps changing — if one path doesn't match your app, try the next. Takeout is the one that always works.</p>
 
+    <div class="size-banner">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" fill="currentColor"/></svg>
+      <div>
+        <strong>Getting a 1&nbsp;GB+ Takeout zip?</strong>
+        That's because Takeout grabs every receipt, screenshot and attachment by default. We only need one tiny CSV. See <a href="#slim-takeout">how to slim it down to a few MB</a>.
+      </div>
+    </div>
+
     <div class="howto-grid">
 
-      <article class="howto-card recommended">
+      <article class="howto-card recommended" id="slim-takeout">
         <div class="howto-num">A</div>
-        <div class="recommend-chip">Most reliable</div>
-        <h3>Google Takeout</h3>
+        <div class="recommend-chip">Most reliable · a few MB</div>
+        <h3>Google Takeout <span class="h3-sub">(slim mode)</span></h3>
         <ol>
           <li>Open <a href="https://takeout.google.com/settings/takeout/custom/google_pay" target="_blank" rel="noopener">takeout.google.com</a> and sign in with the Google account linked to your GPay.</li>
-          <li>Click <strong>Deselect all</strong>, then scroll and tick <strong>Google Pay</strong>.</li>
-          <li>Hit <strong>Next step → Create export</strong> (keep format as <em>.zip</em>).</li>
-          <li>An email arrives in a few minutes with a download link. Grab the zip and unzip it.</li>
-          <li>Inside, open <em>Google Pay / My Activity /</em> and drop <code>My Activity.csv</code> above.</li>
+          <li>Click <strong>Deselect all</strong>, then scroll and tick only <strong>Google Pay</strong>.</li>
+          <li class="highlight-step">
+            <strong>Shrink the export</strong> — on the Google Pay row, click
+            <strong>All Google Pay data included</strong> and inside the dialog:
+            <ul class="howto-list tight">
+              <li><strong>Deselect</strong> <em>Documents and receipts</em>, <em>Images and attachments</em>, <em>Money transfers &amp; account activity attachments</em> — these are the GB-sized ones.</li>
+              <li><strong>Keep</strong> <em>My Activity</em> (that's the one CSV we need).</li>
+              <li>Click <strong>OK</strong>.</li>
+            </ul>
+          </li>
+          <li>
+            (Optional, even smaller) Click <strong>Multiple formats</strong> → set <em>My Activity</em> to <strong>JSON</strong>. We read both — JSON is lighter than the HTML default.
+          </li>
+          <li>Hit <strong>Next step</strong> → set <em>File type</em> to <strong>.zip</strong>, <em>File size</em> to <strong>2&nbsp;GB</strong>, then <strong>Create export</strong>. The zip should now be &lt;10&nbsp;MB.</li>
+          <li>Email arrives in a few minutes. Download, unzip, drop the file at <em>Google Pay / My Activity / My Activity.csv</em> (or <code>.json</code>) above.</li>
         </ol>
         <div class="howto-tip">
-          This is the richest data — every tap with merchant, date and amount. Doesn't depend on which build of the app you have.
+          Without the slim step above Takeout dumps every receipt and screenshot — that's where the GBs come from. The activity file alone is usually under 5&nbsp;MB.
         </div>
       </article>
 

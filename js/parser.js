@@ -105,8 +105,47 @@
     return s || 'Unknown';
   }
 
+  /* ---------- Parse Takeout JSON ("My Activity.json") ---------- */
+  function parseTakeoutJSON(data) {
+    // Takeout: [{header:"Google Pay", title:"Paid ₹189 to Zepto", time:"2026-..."}...]
+    if (!Array.isArray(data)) return { txns: [], error: 'JSON must be an array of activity items.' };
+    const txns = [];
+    for (const item of data) {
+      if (!item || typeof item !== 'object') continue;
+      const title = (item.title || '').toString();
+      const timeStr = item.time || item.timestamp || item.date;
+      const d = parseDate(timeStr);
+      if (!d) continue;
+
+      // Match: "Paid ₹189.00 to Zepto", "Sent ₹500 to Rohan Mehta",
+      //        "Received ₹5,000 from Mom", "Transferred ₹2,340 to IRCTC"
+      const m = title.match(/^(Paid|Sent|Transferred|Received|Refunded)\s+(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s+(to|from)\s+(.+?)(?:\s+(?:using|via|from|with)\b.*)?$/i);
+      if (!m) continue;
+      const verb = m[1].toLowerCase();
+      const amount = parseAmount(m[2]);
+      if (amount <= 0) continue;
+      const party = cleanParty(m[4]);
+      const type = (verb === 'received' || verb === 'refunded') ? 'received' : 'sent';
+
+      txns.push({ date: d, type, party, amount, note: '' });
+    }
+    if (!txns.length) return { txns: [], error: 'No Google Pay transactions found in this JSON. Make sure you picked My Activity → Google Pay.' };
+    return { txns, error: null };
+  }
+
   /* ---------- Parse CSV → transactions ---------- */
-  GPW.parse = function (csvText) {
+  GPW.parse = function (text) {
+    // Sniff for JSON — Takeout's My Activity.json
+    const trimmed = (text || '').trimStart();
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+      try {
+        const data = JSON.parse(trimmed);
+        return parseTakeoutJSON(Array.isArray(data) ? data : (data.activities || []));
+      } catch (e) {
+        return { txns: [], error: 'That looks like JSON but we could not parse it. Make sure it is the raw "My Activity.json" from Takeout.' };
+      }
+    }
+    const csvText = text;
     const rows = splitCSV(csvText);
     if (!rows.length) return { txns: [], error: 'The file is empty.' };
 

@@ -238,6 +238,23 @@ button{font-family:inherit; cursor:pointer}
   margin:0 0 4px; font-size:17px; font-weight:700;
   font-family:"Google Sans Display","Google Sans",sans-serif;
 }
+
+.size-banner{
+  display:flex; gap:12px; align-items:flex-start;
+  margin:0 0 22px; padding:14px 16px;
+  background:#fff7e0; border:1px solid #f5d884; color:#604a10;
+  border-radius:14px; font-size:14.5px; line-height:1.55;
+}
+.size-banner svg{width:22px; height:22px; color:#b17a06; flex:0 0 auto; margin-top:1px}
+.size-banner a{color:#7a4f00; font-weight:500}
+.h3-sub{color:var(--ink-3); font-weight:500; font-size:14px}
+.highlight-step{
+  background:linear-gradient(180deg, #e8f0fe, #f5f9ff);
+  border:1px solid #cfe0ff;
+  padding:10px 12px; margin:6px 0;
+  border-radius:12px;
+}
+.highlight-step > strong{color:var(--blue-700)}
 .howto-num{
   display:inline-flex; align-items:center; justify-content:center;
   width:34px; height:34px; border-radius:50%;

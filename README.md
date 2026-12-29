@@ -36,13 +36,20 @@ dropping your own CSV works from a plain `file://` open too.
 The in-app menu moves around between builds. Pick whichever works for you —
 Takeout is the one that always does.
 
-### A. Google Takeout (most reliable)
+### A. Google Takeout (most reliable — slim mode)
+
+Takeout defaults to including every receipt, screenshot and attachment, which
+blows the zip up to 1 GB+. Slim it down first:
 
 1. Visit [takeout.google.com](https://takeout.google.com/settings/takeout/custom/google_pay) (sign in with the Google account linked to GPay).
 2. **Deselect all**, then tick **Google Pay**.
-3. **Next step → Create export** (format: `.zip`).
-4. Email arrives in a few minutes. Download and unzip.
-5. The CSV lives at `Google Pay / My Activity / My Activity.csv`.
+3. **Click "All Google Pay data included"** on the Google Pay row, and in the dialog:
+   - **Deselect** *Documents and receipts*, *Images and attachments*, and any *attachments* option.
+   - **Keep only** *My Activity*.
+   - Click **OK**.
+4. (Optional, smaller still) Click **Multiple formats** → set *My Activity* to **JSON**.
+5. **Next step → Create export** (format `.zip`, file size `2 GB` is fine — the slim zip will be well under 10 MB).
+6. Email arrives in a few minutes. Download, unzip, drop `Google Pay / My Activity / My Activity.csv` (or `.json`) into the app.
 
 ### B. From the Google Pay app
 
